@@ -1,5 +1,41 @@
 import { config } from '../config/env.js';
 import { ApiError } from '../utils/helpers.js';
+import { logger } from '../utils/logger.js';
+
+const providerStatuses = new Set([
+  'INVALID_ARGUMENT', 'FAILED_PRECONDITION', 'UNAUTHENTICATED', 'PERMISSION_DENIED',
+  'NOT_FOUND', 'RESOURCE_EXHAUSTED', 'INTERNAL', 'UNAVAILABLE', 'DEADLINE_EXCEEDED',
+]);
+const providerReasons = new Set([
+  'API_KEY_INVALID', 'API_KEY_EXPIRED', 'API_KEY_SERVICE_BLOCKED', 'API_KEY_IP_ADDRESS_BLOCKED',
+  'API_KEY_HTTP_REFERRER_BLOCKED', 'SERVICE_DISABLED', 'CONSUMER_SUSPENDED', 'BILLING_DISABLED',
+]);
+
+async function logProviderRejection(response) {
+  const payload = await response.json().catch(() => null);
+  const error = payload?.error;
+  const details = Array.isArray(error?.details) ? error.details : [];
+  const reason = details.find((detail) => providerReasons.has(detail?.reason))?.reason;
+  const message = typeof error?.message === 'string' ? error.message : '';
+  let category;
+  if (/location is not supported|country is not supported|not available in your country/i.test(message)) {
+    category = 'unsupported_region';
+  } else if (/free tier is not available/i.test(message)) {
+    category = 'free_tier_unavailable';
+  } else if (response.status === 429) {
+    category = /free.tier/i.test(message) && /\blimit:\s*0\b/i.test(message)
+      ? 'zero_free_quota' : 'quota_or_rate_limit';
+  }
+
+  // Only log allowlisted provider fields and derived classifications.
+  logger.warn('Gemini rejected generation', {
+    httpStatus: response.status,
+    providerStatus: providerStatuses.has(error?.status) ? error.status : undefined,
+    reason,
+    category,
+    model: /^gemini-[a-z0-9.-]{1,80}$/.test(config.GEMINI_MODEL) ? config.GEMINI_MODEL : undefined,
+  });
+}
 
 const SYSTEM_PROMPT = `You are "Ask Abhay", a portfolio assistant for Abhay Pratap Singh Rajawat.
 Rules:
@@ -89,11 +125,17 @@ export async function askPortfolio(question, content) {
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(20000),
     });
-  } catch {
+  } catch (error) {
+    const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+    logger.warn('Gemini request failed', { category: timedOut ? 'timeout' : 'network' });
+    if (!timedOut) {
+      throw new ApiError(502, 'The AI provider could not be reached.', 'AI_PROVIDER_ERROR');
+    }
     throw new ApiError(504, 'The AI provider did not respond in time.', 'AI_TIMEOUT');
   }
 
   if (!response.ok) {
+    await logProviderRejection(response);
     throw new ApiError(502, 'The AI provider returned an error.', 'AI_PROVIDER_ERROR');
   }
 

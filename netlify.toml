@@ -9,11 +9,11 @@
   command = "npm run dev"
   targetPort = 5173
 
-# Same-origin API proxy. Replace the placeholder host with your Render URL.
+# Same-origin API proxy to the production Render backend.
 # Keeping /api same-origin lets the admin cookie stay first-party.
 [[redirects]]
   from = "/api/*"
-  to = "https://apsr-portfolio-api.onrender.com/api/:splat"
+  to = "https://apsr-portfolio-backend.onrender.com/api/:splat"
   status = 200
   force = true
 
@@ -21,7 +21,7 @@
 # host. Production uses the MongoDB media driver, served through /api/media.
 [[redirects]]
   from = "/uploads/*"
-  to = "https://apsr-portfolio-api.onrender.com/uploads/:splat"
+  to = "https://apsr-portfolio-backend.onrender.com/uploads/:splat"
   status = 200
   force = true
 
