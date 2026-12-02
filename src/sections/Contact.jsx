@@ -162,7 +162,7 @@ export default function Contact() {
                         {delivery === 'sent' ? <Check className="h-5 w-5" /> : <Mail className="h-5 w-5" />}
                       </span>
                       <h3 className="mt-5 display text-2xl text-ink">
-                        {delivery === 'sent' ? 'Message stored and delivered.' : 'Message stored.'}
+                        Message stored.
                       </h3>
                       <p className="mt-2 max-w-md text-sm leading-6 text-muted">
                         {delivery === 'sent'
