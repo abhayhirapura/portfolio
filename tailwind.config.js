@@ -1,59 +1,62 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        dark: {
-          950: '#030303', // Matte black
-          900: '#0a0a0c', // Dark gray
-          800: '#121214', // Lighter dark
-          700: '#1a1a1e',
-        },
-        accent: {
-          blue: '#2563eb', // Electric blue
-          lightBlue: '#60a5fa',
-          purple: '#7c3aed', // Soft purple
-          lightPurple: '#a78bfa',
-          glow: '#4f46e5', // Glow indigo
-        }
+        bg: 'rgb(var(--c-bg) / <alpha-value>)',
+        elev: 'rgb(var(--c-elev) / <alpha-value>)',
+        panel: 'rgb(var(--c-panel) / <alpha-value>)',
+        panel2: 'rgb(var(--c-panel2) / <alpha-value>)',
+        ink: 'rgb(var(--c-text) / <alpha-value>)',
+        muted: 'rgb(var(--c-muted) / <alpha-value>)',
+        faint: 'rgb(var(--c-faint) / <alpha-value>)',
+        line: 'rgb(var(--c-line) / <alpha-value>)',
+        accent: 'rgb(var(--c-accent) / <alpha-value>)',
+        accent2: 'rgb(var(--c-accent2) / <alpha-value>)',
+        good: 'rgb(var(--c-good) / <alpha-value>)',
       },
       fontFamily: {
-        sans: ['Outfit', 'Inter', 'sans-serif'],
+        sans: ['Inter', 'Outfit', 'system-ui', 'sans-serif'],
+        display: ['Fraunces', 'Georgia', 'serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
-      animation: {
-        'glow-pulse': 'glowPulse 8s ease-in-out infinite',
-        'float-slow': 'floatSlow 10s ease-in-out infinite',
-        'float-medium': 'floatMedium 7s ease-in-out infinite',
-        'fade-in': 'fadeIn 1s ease-out forwards',
-        'slide-up': 'slideUp 0.8s ease-out forwards',
+      boxShadow: {
+        soft: '0 24px 80px -40px rgba(0,0,0,0.55)',
+        lamp: '0 0 120px 10px rgb(var(--c-accent) / 0.16)',
+      },
+      borderRadius: {
+        '4xl': '2rem',
+      },
+      transitionTimingFunction: {
+        studio: 'cubic-bezier(0.16, 1, 0.3, 1)',
       },
       keyframes: {
-        glowPulse: {
-          '0%, 100%': { opacity: 0.25, transform: 'scale(1)' },
-          '50%': { opacity: 0.5, transform: 'scale(1.08)' },
+        floaty: {
+          '0%, 100%': { transform: 'translate3d(0,0,0)' },
+          '50%': { transform: 'translate3d(0,-8px,0)' },
         },
-        floatSlow: {
-          '0%, 100%': { transform: 'translate(0, 0) scale(1)' },
-          '50%': { transform: 'translate(20px, -30px) scale(1.05)' },
+        sheen: {
+          '0%': { transform: 'translateX(-120%)' },
+          '100%': { transform: 'translateX(120%)' },
         },
-        floatMedium: {
-          '0%, 100%': { transform: 'translate(0, 0) scale(1)' },
-          '50%': { transform: 'translate(-15px, 20px) scale(0.95)' },
+        pulseDot: {
+          '0%, 100%': { opacity: '1', transform: 'scale(1)' },
+          '50%': { opacity: '0.45', transform: 'scale(0.82)' },
         },
-        fadeIn: {
-          '0%': { opacity: 0 },
-          '100%': { opacity: 1 },
+        marquee: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
         },
-        slideUp: {
-          '0%': { opacity: 0, transform: 'translateY(20px)' },
-          '100%': { opacity: 1, transform: 'translateY(0)' },
-        }
-      }
+      },
+      animation: {
+        floaty: 'floaty 7s ease-in-out infinite',
+        sheen: 'sheen 2.4s ease-in-out infinite',
+        pulseDot: 'pulseDot 2.4s ease-in-out infinite',
+        marquee: 'marquee 38s linear infinite',
+      },
     },
   },
   plugins: [],
-}
+};

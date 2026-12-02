@@ -1,0 +1,53 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[dev]
+  command = "npm run dev"
+  targetPort = 5173
+
+# Same-origin API proxy. Replace the placeholder host with your Render URL.
+# Keeping /api same-origin lets the admin cookie stay first-party.
+[[redirects]]
+  from = "/api/*"
+  to = "https://apsr-portfolio-api.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# Local-driver uploads live beside the API. Point both proxy blocks at the same
+# host. Production uses the MongoDB media driver, served through /api/media.
+[[redirects]]
+  from = "/uploads/*"
+  to = "https://apsr-portfolio-api.onrender.com/uploads/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/profile.png"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/Abhay_Updated_Resume.pdf"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

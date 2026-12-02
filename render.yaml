@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: apsr-portfolio-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5001
+      - key: TRUST_PROXY
+        value: "true"
+      - key: CLIENT_ORIGIN
+        value: https://apsrr.netlify.app
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: EMAIL_FROM
+        value: APSR Studio <onboarding@resend.dev>
+      - key: EMAIL_TO
+        value: chhotuhirapura@gmail.com
+      - key: RESEND_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: STORAGE_DRIVER
+        value: mongo
+      - key: MAX_UPLOAD_MB
+        value: "8"
+
+# Note: Render's free plan has an ephemeral filesystem. The MongoDB media driver
+# stores admin uploads durably in Atlas. Cloudinary and S3 remain supported.

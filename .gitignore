@@ -26,3 +26,18 @@ dist-ssr
 # Temporary Scratch Files
 scratch/
 
+
+# Secrets and local backend state
+.env
+.env.*
+!.env.example
+!**/.env.example
+server/uploads/
+uploads/
+server/coverage/
+
+# Playwright artifacts
+test-results/
+playwright-report/
+blob-report/
+.playwright/
