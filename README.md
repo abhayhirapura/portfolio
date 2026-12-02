@@ -1,5 +1,9 @@
 # APSR Studio — Abhay Pratap Singh Rajawat
 
+[Live portfolio](https://apsrr.netlify.app/) · [Résumé (PDF)](https://apsrr.netlify.app/Abhay_Updated_Resume.pdf) · [Run locally](#local-development)
+
+Clone `https://github.com/abhayhirapura/portfolio.git` and enter `portfolio` before running the local development steps. Start with the frontend to browse static portfolio content. Start the API from a second terminal for database-backed features.
+
 A cinematic, accessible developer portfolio with a real full-stack backend, admin dashboard, anonymised analytics, contact inbox, and an optional grounded AI assistant.
 
 Live site: [apsrr.netlify.app](https://apsrr.netlify.app)
