@@ -12,14 +12,18 @@ const assetUrl = z
   .trim()
   .max(500)
   .refine(
-    (value) => (/^https?:\/\//i.test(value) || (value.startsWith('/') && !value.startsWith('//'))),
+    (value) => /^https?:\/\//i.test(value) || (
+      value.startsWith('/') && !value.startsWith('//') && !/[\\\t\n\r]/.test(value)
+    ),
     'Use an https URL or a root-relative path.',
   );
 
-const urlOrNull = z
-  .union([httpUrl, z.literal(''), z.null()])
-  .optional()
-  .transform((value) => (value ? value : null));
+const nullableUrl = (url) =>
+  z.union([url, z.literal(''), z.null()])
+    .transform((value) => value || null)
+    .optional();
+
+const urlOrNull = nullableUrl(httpUrl);
 
 export const contactSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -68,7 +72,7 @@ export const projectUpdateSchema = z.object({
   description: z.string().trim().max(2000).optional(),
   liveUrl: urlOrNull,
   githubUrl: urlOrNull,
-  screenshot: urlOrNull,
+  screenshot: nullableUrl(assetUrl),
   order: z.number().int().min(0).max(100).optional(),
   published: z.boolean().optional(),
 });

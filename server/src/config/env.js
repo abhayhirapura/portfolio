@@ -30,6 +30,8 @@ const schema = z.object({
   SMTP_SECURE: bool(true),
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
+  GEMINI_RELAY_URL: z.string().url().refine((value) => value.startsWith('https://')).optional(),
+  GEMINI_RELAY_SECRET: z.string().min(32).optional(),
   STORAGE_DRIVER: z.enum(['local', 's3', 'cloudinary', 'mongo']).default('local'),
   UPLOAD_DIR: z.string().default('uploads'),
   PUBLIC_UPLOAD_BASE: z.string().optional(),
@@ -56,6 +58,11 @@ if (!parsed.success) {
 
 const env = parsed.data;
 const isProduction = env.NODE_ENV === 'production';
+
+if (Boolean(env.GEMINI_RELAY_URL) !== Boolean(env.GEMINI_RELAY_SECRET)) {
+  console.error('[env] GEMINI_RELAY_URL and GEMINI_RELAY_SECRET must be configured together.');
+  process.exit(1);
+}
 
 let jwtSecret = env.JWT_SECRET;
 if (!jwtSecret || jwtSecret.length < 32) {

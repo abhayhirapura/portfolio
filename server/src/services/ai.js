@@ -80,7 +80,7 @@ function buildRecord(content) {
 }
 
 export function aiConfigured() {
-  return Boolean(config.GEMINI_API_KEY);
+  return Boolean(config.GEMINI_API_KEY || config.GEMINI_RELAY_URL);
 }
 
 export async function askPortfolio(question, content) {
@@ -116,12 +116,15 @@ export async function askPortfolio(question, content) {
 
   let response;
   try {
-    response = await fetch(url, {
+    response = await fetch(config.GEMINI_RELAY_URL || url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-goog-api-key': config.GEMINI_API_KEY,
+        ...(config.GEMINI_RELAY_URL
+          ? { Authorization: `Bearer ${config.GEMINI_RELAY_SECRET}`, 'x-gemini-model': config.GEMINI_MODEL }
+          : { 'x-goog-api-key': config.GEMINI_API_KEY }),
       },
+      redirect: 'error',
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(20000),
     });

@@ -53,6 +53,14 @@ test('project update schema rejects javascript: URLs', () => {
   assert.equal(result.success, false);
 });
 
+test('project patches preserve omitted URLs and accept stored media paths', () => {
+  assert.deepEqual(projectUpdateSchema.parse({ status: 'Live' }), { status: 'Live' });
+  assert.deepEqual(projectUpdateSchema.parse({ screenshot: '/api/media/123' }), {
+    screenshot: '/api/media/123',
+  });
+  assert.equal(projectUpdateSchema.safeParse({ screenshot: '//example.com/file.png' }).success, false);
+});
+
 test('device category classification', () => {
   assert.equal(deviceCategory('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)'), 'mobile');
   assert.equal(deviceCategory('Mozilla/5.0 (iPad; CPU OS 17_0)'), 'tablet');
