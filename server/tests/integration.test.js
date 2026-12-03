@@ -188,6 +188,27 @@ test('admin can list, update, retry and delete messages', async () => {
 });
 
 test('admin project reads, updates and image uploads persist', async () => {
+  const created = await adminAgent
+    .post('/api/admin/projects')
+    .set('Origin', ORIGIN)
+    .send({
+      name: 'Created Project',
+      description: 'A project created through the protected admin API.',
+      category: 'Test',
+      tech: ['React', 'MongoDB'],
+      githubUrl: 'https://github.com/example/created-project',
+      featured: true,
+      published: true,
+      order: 1,
+    });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.project.slug, 'created-project');
+  assert.equal(created.body.project.featured, true);
+  assert.equal(created.body.project.tech[1], 'MongoDB');
+
+  const publicCreated = await request(app).get('/api/portfolio');
+  assert.ok(publicCreated.body.content.projects.some((item) => item.slug === 'created-project'));
+
   const project = await Project.create({
     slug: 'integration-project',
     name: 'Integration Project',
@@ -201,7 +222,7 @@ test('admin project reads, updates and image uploads persist', async () => {
 
   const list = await adminAgent.get('/api/admin/projects');
   assert.equal(list.status, 200);
-  assert.equal(list.body.projects.length, 1);
+  assert.equal(list.body.projects.length, 2);
 
   const update = await adminAgent
     .patch(`/api/admin/projects/${projectId}`)
@@ -219,6 +240,12 @@ test('admin project reads, updates and image uploads persist', async () => {
   assert.match(upload.body.url, /^\/uploads\/projects\/.+\.png$/);
   const savedPath = path.join(uploadDir, upload.body.url.replace('/uploads/', ''));
   assert.ok((await stat(savedPath)).size > 0);
+
+  const deletion = await adminAgent
+    .delete(`/api/admin/projects/${projectId}`)
+    .set('Origin', ORIGIN);
+  assert.equal(deletion.status, 200);
+  assert.equal(await Project.exists({ _id: projectId }), null);
 });
 
 test('resume upload validates PDF signature and stores a local URL', async () => {

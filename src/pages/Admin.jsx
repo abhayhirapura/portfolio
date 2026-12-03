@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity, ArrowLeft, Check, FileText, Inbox, Loader2, Lock, LogOut, Mail,
-  Pencil, RefreshCw, Save, Settings, Trash2, Upload, FolderKanban,
+  Pencil, Plus, RefreshCw, Save, Settings, Trash2, Upload, FolderKanban,
   ShieldCheck, Eye, EyeOff, Reply, Send,
 } from 'lucide-react';
 import { api } from '../lib/api';
@@ -400,8 +400,10 @@ function ProjectsPanel() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(null);
   const [drafts, setDrafts] = useState({});
+  const [newProject, setNewProject] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -422,24 +424,62 @@ function ProjectsPanel() {
     setDrafts((current) => ({ ...current, [id]: { ...(current[id] || {}), [field]: value } }));
   };
 
+  const setNewField = (field, value) => setNewProject((current) => ({ ...current, [field]: value }));
+
+  const normalise = (draft, project = {}) => ({
+    name: draft.name ?? project.name ?? '',
+    category: draft.category ?? project.category ?? 'Web application',
+    status: draft.status ?? project.status ?? 'In Development',
+    year: draft.year ?? project.year ?? '',
+    tagline: draft.tagline ?? project.tagline ?? '',
+    description: draft.description ?? project.description ?? '',
+    tech: String(draft.tech ?? (project.tech || []).join(', ')).split(',').map((item) => item.trim()).filter(Boolean),
+    liveUrl: draft.liveUrl ?? project.liveUrl ?? '',
+    githubUrl: draft.githubUrl ?? project.githubUrl ?? '',
+    order: Number(draft.order ?? project.order ?? 0),
+    featured: draft.featured ?? Boolean(project.featured),
+    published: draft.published ?? project.published !== false,
+  });
+
   const save = async (project) => {
     const draft = drafts[project._id] || {};
     setSaving(project._id);
-    setError('');
+    setError(''); setNotice('');
     try {
-      await api.admin.updateProject(project._id, {
-        status: draft.status ?? project.status,
-        liveUrl: draft.liveUrl ?? project.liveUrl,
-        githubUrl: draft.githubUrl ?? project.githubUrl,
-        description: draft.description ?? project.description,
-      });
+      await api.admin.updateProject(project._id, normalise(draft, project));
       setDrafts((current) => ({ ...current, [project._id]: {} }));
+      setNotice(`${project.name} saved.`);
       await load();
     } catch (err) {
       setError(err?.message || 'Save failed.');
     } finally {
       setSaving(null);
     }
+  };
+
+  const create = async (event) => {
+    event.preventDefault();
+    setSaving('new'); setError(''); setNotice('');
+    try {
+      const data = await api.admin.createProject(normalise(newProject || {}));
+      setNewProject(null);
+      setNotice(`${data.project.name} added.`);
+      await load();
+    } catch (err) {
+      setError(err?.message || 'Could not create project.');
+    } finally { setSaving(null); }
+  };
+
+  const remove = async (project) => {
+    if (!window.confirm(`Delete ${project.name}? This removes it from the portfolio and cannot be undone.`)) return;
+    setSaving(project._id); setError(''); setNotice('');
+    try {
+      await api.admin.deleteProject(project._id);
+      setNotice(`${project.name} deleted.`);
+      await load();
+    } catch (err) {
+      setError(err?.message || 'Could not delete project.');
+    } finally { setSaving(null); }
   };
 
   const upload = async (project, file) => {
@@ -460,10 +500,16 @@ function ProjectsPanel() {
   return (
     <div className="space-y-4">
       {error ? <Notice tone="error">{error}</Notice> : null}
+      {notice ? <Notice tone="good">{notice}</Notice> : null}
       <Notice>
-        Edit project status and links here. Future URLs for FrameNex AI can be added without changing source code.
-        Uploaded images use the configured media storage.
+        Projects are stored in MongoDB and published automatically when visible. URLs are validated server-side; uploaded images use the configured durable media storage.
       </Notice>
+      <div className="flex justify-end">
+        <button type="button" onClick={() => setNewProject({})} className="btn-accent text-xs"><Plus className="h-3.5 w-3.5" /> Add new project</button>
+      </div>
+      {newProject ? (
+        <ProjectEditor title="New project" value={newProject} setValue={setNewField} onSubmit={create} onCancel={() => setNewProject(null)} busy={saving === 'new'} />
+      ) : null}
       {projects.map((project) => {
         const draft = drafts[project._id] || {};
         return (
@@ -471,21 +517,29 @@ function ProjectsPanel() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-semibold text-ink">{project.name}</p>
-                <p className="text-[10px] uppercase tracking-[0.18em] text-faint">{project.slug} · order {project.order}</p>
+                <p className="text-[10px] uppercase tracking-[0.18em] text-faint">{project.slug} · order {project.order} · {project.published === false ? 'hidden' : 'public'}</p>
               </div>
-              <button type="button" onClick={() => save(project)} disabled={saving === project._id} className="btn-quiet text-xs">
-                {saving === project._id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save
-              </button>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => save(project)} disabled={saving === project._id} className="btn-quiet text-xs">
+                  {saving === project._id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save
+                </button>
+                <button type="button" onClick={() => remove(project)} disabled={saving === project._id} className="icon-btn h-8 w-8 hover:border-red-500/40 hover:text-red-400" aria-label={`Delete ${project.name}`} title="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
+              </div>
             </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <label className="block text-[11px] text-muted">Title<input value={draft.name ?? project.name} onChange={(e) => setField(project._id, 'name', e.target.value)} className="field mt-1" /></label>
+              <label className="block text-[11px] text-muted">Category<input value={draft.category ?? project.category} onChange={(e) => setField(project._id, 'category', e.target.value)} className="field mt-1" /></label>
               <label className="block text-[11px] text-muted">
                 Status
                 <select value={draft.status ?? project.status} onChange={(e) => setField(project._id, 'status', e.target.value)} className="field mt-1">
                   <option>Live</option>
                   <option>In Development</option>
+                  <option>Completed</option>
                   <option>Archived</option>
                 </select>
               </label>
+              <label className="block text-[11px] text-muted">Year<input value={draft.year ?? project.year ?? ''} onChange={(e) => setField(project._id, 'year', e.target.value)} className="field mt-1" /></label>
+              <label className="block text-[11px] text-muted">Display order<input type="number" min="0" max="100" value={draft.order ?? project.order ?? 0} onChange={(e) => setField(project._id, 'order', Number(e.target.value))} className="field mt-1" /></label>
               <label className="block text-[11px] text-muted">
                 Live URL
                 <input value={draft.liveUrl ?? project.liveUrl ?? ''} onChange={(e) => setField(project._id, 'liveUrl', e.target.value)} className="field mt-1" placeholder="https://" />
@@ -500,7 +554,13 @@ function ProjectsPanel() {
                   <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => upload(project, e.target.files?.[0])} className="block w-full text-[11px] text-muted file:mr-2 file:rounded-full file:border-0 file:bg-panel2 file:px-3 file:py-1.5 file:text-[11px] file:text-ink" />
                 </span>
               </label>
+              <label className="block text-[11px] text-muted">Technologies<input value={draft.tech ?? (project.tech || []).join(', ')} onChange={(e) => setField(project._id, 'tech', e.target.value)} className="field mt-1" placeholder="React, Node.js, MongoDB" /></label>
             </div>
+            <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-muted">
+              <label className="inline-flex items-center gap-2"><input type="checkbox" checked={draft.featured ?? Boolean(project.featured)} onChange={(e) => setField(project._id, 'featured', e.target.checked)} /> Featured project</label>
+              <label className="inline-flex items-center gap-2"><input type="checkbox" checked={draft.published ?? project.published !== false} onChange={(e) => setField(project._id, 'published', e.target.checked)} /> Show on public portfolio</label>
+            </div>
+            <label className="mt-3 block text-[11px] text-muted">Tagline<input value={draft.tagline ?? project.tagline ?? ''} onChange={(e) => setField(project._id, 'tagline', e.target.value)} className="field mt-1" /></label>
             <label className="mt-3 block text-[11px] text-muted">
               Description
               <textarea
@@ -514,6 +574,26 @@ function ProjectsPanel() {
         );
       })}
     </div>
+  );
+}
+
+function ProjectEditor({ title, value, setValue, onSubmit, onCancel, busy }) {
+  return (
+    <form onSubmit={onSubmit} className="rounded-2xl border border-accent/25 bg-panel/60 p-4">
+      <div className="flex items-center justify-between gap-3"><h3 className="text-sm font-semibold text-ink">{title}</h3><button type="button" onClick={onCancel} className="btn-quiet text-xs">Cancel</button></div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="block text-[11px] text-muted">Title<input required value={value.name || ''} onChange={(e) => setValue('name', e.target.value)} className="field mt-1" /></label>
+        <label className="block text-[11px] text-muted">Category<input value={value.category || ''} onChange={(e) => setValue('category', e.target.value)} className="field mt-1" /></label>
+        <label className="block text-[11px] text-muted">Status<select value={value.status || 'In Development'} onChange={(e) => setValue('status', e.target.value)} className="field mt-1"><option>Live</option><option>In Development</option><option>Completed</option></select></label>
+        <label className="block text-[11px] text-muted">GitHub URL<input value={value.githubUrl || ''} onChange={(e) => setValue('githubUrl', e.target.value)} className="field mt-1" placeholder="https://github.com/" /></label>
+        <label className="block text-[11px] text-muted">Live website URL<input value={value.liveUrl || ''} onChange={(e) => setValue('liveUrl', e.target.value)} className="field mt-1" placeholder="https://" /></label>
+        <label className="block text-[11px] text-muted">Technologies<input value={value.tech || ''} onChange={(e) => setValue('tech', e.target.value)} className="field mt-1" placeholder="React, Node.js, MongoDB" /></label>
+        <label className="block text-[11px] text-muted">Display order<input type="number" min="0" max="100" value={value.order ?? 0} onChange={(e) => setValue('order', Number(e.target.value))} className="field mt-1" /></label>
+      </div>
+      <label className="mt-3 block text-[11px] text-muted">Description<textarea required rows={3} value={value.description || ''} onChange={(e) => setValue('description', e.target.value)} className="field mt-1 resize-y text-xs" /></label>
+      <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-muted"><label className="inline-flex items-center gap-2"><input type="checkbox" checked={Boolean(value.featured)} onChange={(e) => setValue('featured', e.target.checked)} /> Featured project</label><label className="inline-flex items-center gap-2"><input type="checkbox" checked={value.published !== false} onChange={(e) => setValue('published', e.target.checked)} /> Show on public portfolio</label></div>
+      <button type="submit" disabled={busy} className="btn-accent mt-4 text-xs">{busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Create project</button>
+    </form>
   );
 }
 

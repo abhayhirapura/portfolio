@@ -14,7 +14,7 @@ export default function Projects() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
             eyebrow="05 — Selected work"
-            title={<>Four projects, four honest case studies.</>}
+            title={<>Selected work, managed from the studio.</>}
             lead="Shipped products and active builds. Each card links to a case study covering the problem, architecture, contribution and known limitations."
           />
           <div className="flex items-center gap-2 rounded-full border border-line/15 bg-panel/60 px-4 py-2 text-[11px] text-muted">
@@ -26,15 +26,14 @@ export default function Projects() {
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           {projects.map((project, index) => (
             <Reveal key={project.slug} delay={index * 0.06} y={24}>
-              <ProjectCard project={project} index={index} featured={index === 0} />
+              <ProjectCard project={project} index={index} featured={Boolean(project.featured) || (!projects.some((item) => item.featured) && index === 0)} />
             </Reveal>
           ))}
         </div>
 
         <div className="mt-8 flex flex-col items-start justify-between gap-3 rounded-2xl border border-line/10 bg-panel2/40 px-5 py-4 text-xs text-muted sm:flex-row sm:items-center">
           <p>
-            FrameNex AI is in development and intentionally has no live or repository link. Future links
-            can be added from the admin dashboard.
+            Projects, links, visibility, order and featured status are managed from the private studio dashboard.
           </p>
           <Link to="/projects/framenex-ai" className="inline-flex items-center gap-1 font-medium text-ink hover:text-accent">
             Read the FrameNex note <ArrowUpRight className="h-3.5 w-3.5" />

@@ -152,6 +152,26 @@ export const listProjects = asyncHandler(async (req, res) => {
   res.json({ projects });
 });
 
+function slugify(value) {
+  return String(value).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+}
+
+export const createProject = asyncHandler(async (req, res) => {
+  const payload = { ...req.validated };
+  const slug = slugify(payload.slug || payload.name);
+  if (!slug) throw new ApiError(422, 'Project name must contain letters or numbers.', 'INVALID_SLUG');
+  if (await Project.exists({ slug })) throw new ApiError(409, 'A project with this slug already exists.', 'SLUG_EXISTS');
+
+  const project = await Project.create({
+    ...payload,
+    slug,
+    accent: 'amber',
+    screenshot: null,
+    longDescription: payload.description,
+  });
+  res.status(201).json({ project });
+});
+
 export const updateProject = asyncHandler(async (req, res) => {
   const project = await Project.findById(req.params.id);
   if (!project) throw new ApiError(404, 'Project not found.', 'NOT_FOUND');
@@ -161,6 +181,12 @@ export const updateProject = asyncHandler(async (req, res) => {
   });
   await project.save();
   res.json({ project });
+});
+
+export const deleteProject = asyncHandler(async (req, res) => {
+  const project = await Project.findByIdAndDelete(req.params.id);
+  if (!project) throw new ApiError(404, 'Project not found.', 'NOT_FOUND');
+  res.json({ ok: true, id: project._id.toString() });
 });
 
 export const uploadProjectImage = asyncHandler(async (req, res) => {

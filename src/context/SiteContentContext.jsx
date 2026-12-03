@@ -43,7 +43,7 @@ export function SiteContentProvider({ children }) {
 
   const value = useMemo(() => {
     const content = remote || {};
-    const projects = Array.isArray(content.projects) && content.projects.length >= 4
+    const projects = Array.isArray(content.projects) && content.projects.length
       ? content.projects
       : fallbackProjects;
     return {

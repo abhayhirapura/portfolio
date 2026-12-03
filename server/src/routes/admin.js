@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import {
   changePassword,
+  createProject,
+  deleteProject,
   deleteMessage,
   getAnalytics,
   getContent,
@@ -29,6 +31,7 @@ import {
   messageUpdateSchema,
   passwordSchema,
   projectUpdateSchema,
+  projectCreateSchema,
   replySchema,
 } from '../validation/schemas.js';
 
@@ -49,7 +52,9 @@ router.post('/messages/:id/reply', sameOrigin, validate(replySchema), replyToMes
 router.post('/messages/:id/retry-notification', sameOrigin, retryNotification);
 
 router.get('/projects', listProjects);
+router.post('/projects', sameOrigin, validate(projectCreateSchema), createProject);
 router.patch('/projects/:id', sameOrigin, validate(projectUpdateSchema), updateProject);
+router.delete('/projects/:id', sameOrigin, deleteProject);
 router.post('/projects/:id/image', sameOrigin, upload.single('file'), uploadProjectImage);
 
 router.get('/content', getContent);

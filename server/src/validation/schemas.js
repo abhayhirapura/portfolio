@@ -64,17 +64,36 @@ export const passwordSchema = z.object({
 });
 
 export const projectUpdateSchema = z.object({
+  slug: z.string().trim().min(1).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and hyphens only.').optional(),
   name: z.string().trim().min(1).max(160).optional(),
   category: z.string().trim().max(160).optional(),
-  status: z.enum(['Live', 'In Development', 'Archived']).optional(),
+  status: z.enum(['Live', 'In Development', 'Completed', 'Archived']).optional(),
   year: z.string().trim().max(20).optional(),
   tagline: z.string().trim().max(300).optional(),
   description: z.string().trim().max(2000).optional(),
+  tech: z.array(z.string().trim().min(1).max(60)).max(30).optional(),
   liveUrl: urlOrNull,
   githubUrl: urlOrNull,
   screenshot: nullableUrl(assetUrl),
   order: z.number().int().min(0).max(100).optional(),
+  featured: z.boolean().optional(),
   published: z.boolean().optional(),
+});
+
+export const projectCreateSchema = z.object({
+  slug: z.string().trim().min(1).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and hyphens only.').optional(),
+  name: z.string().trim().min(1).max(160),
+  category: z.string().trim().max(160).optional().default('Web application'),
+  status: z.enum(['Live', 'In Development', 'Completed']).default('In Development'),
+  year: z.string().trim().max(20).optional().default(''),
+  tagline: z.string().trim().max(300).optional().default(''),
+  description: z.string().trim().min(1).max(2000),
+  tech: z.array(z.string().trim().min(1).max(60)).max(30).optional().default([]),
+  liveUrl: urlOrNull,
+  githubUrl: urlOrNull,
+  order: z.number().int().min(0).max(100).optional().default(0),
+  featured: z.boolean().optional().default(false),
+  published: z.boolean().optional().default(true),
 });
 
 export const projectDescriptionSchema = z.object({

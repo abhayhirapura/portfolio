@@ -28,6 +28,11 @@ async function main() {
     if (result.upsertedCount) logger.info('Seeded project', { slug: project.slug });
   }
 
+  await Project.updateOne(
+    { slug: 'khushi-kirana' },
+    { $set: { githubUrl: 'https://github.com/abhayhirapura/khushi-kirana' } },
+  );
+
   await Project.syncIndexes();
   await SiteContent.syncIndexes();
 

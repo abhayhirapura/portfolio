@@ -79,8 +79,10 @@ export const api = {
     retryNotification: (id) =>
       request(`/admin/messages/${id}/retry-notification`, { method: 'POST' }),
     projects: () => request('/admin/projects'),
+    createProject: (payload) => request('/admin/projects', { method: 'POST', body: JSON.stringify(payload) }),
     updateProject: (id, payload) =>
       request(`/admin/projects/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+    deleteProject: (id) => request(`/admin/projects/${id}`, { method: 'DELETE' }),
     updateContent: (payload) =>
       request('/admin/content', { method: 'PATCH', body: JSON.stringify(payload) }),
     analytics: () => request('/admin/analytics'),
