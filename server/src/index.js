@@ -11,10 +11,19 @@ const server = app.listen(config.PORT, () => {
   });
 });
 
-connectDatabase().then((connected) => {
+connectDatabase().then(async (connected) => {
   if (!connected) {
     logger.warn('Starting without a database connection. Database routes return 503 until it is available.');
+    return;
   }
+  const { Project } = await import('./models/Project.js');
+  const result = await Project.updateOne(
+    { slug: 'khushi-kirana', githubUrl: { $ne: 'https://github.com/abhayhirapura/khushi-kirana' } },
+    { $set: { githubUrl: 'https://github.com/abhayhirapura/khushi-kirana' } },
+  );
+  if (result.modifiedCount) logger.info('Corrected Khushi Kirana repository URL');
+}).catch((error) => {
+  logger.safeError('Startup project migration failed', error);
 });
 
 async function shutdown(signal) {
