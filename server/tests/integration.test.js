@@ -224,6 +224,21 @@ test('admin project reads, updates and image uploads persist', async () => {
   assert.equal(list.status, 200);
   assert.equal(list.body.projects.length, 2);
 
+  const renamed = await adminAgent
+    .patch(`/api/admin/projects/${projectId}`)
+    .set('Origin', ORIGIN)
+    .send({ name: 'Integration Project Renamed', slug: 'integration-project' });
+  assert.equal(renamed.status, 200);
+  assert.equal(renamed.body.project.name, 'Integration Project Renamed');
+  assert.equal(renamed.body.project.slug, 'integration-project');
+
+  const conflict = await adminAgent
+    .patch(`/api/admin/projects/${projectId}`)
+    .set('Origin', ORIGIN)
+    .send({ slug: 'created-project' });
+  assert.equal(conflict.status, 409);
+  assert.equal(conflict.body.code, 'SLUG_EXISTS');
+
   const update = await adminAgent
     .patch(`/api/admin/projects/${projectId}`)
     .set('Origin', ORIGIN)

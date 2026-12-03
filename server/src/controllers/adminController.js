@@ -165,9 +165,9 @@ export const createProject = asyncHandler(async (req, res) => {
   const project = await Project.create({
     ...payload,
     slug,
-    accent: 'amber',
+    accent: payload.accent || 'amber',
     screenshot: null,
-    longDescription: payload.description,
+    longDescription: payload.longDescription || payload.description,
   });
   res.status(201).json({ project });
 });
@@ -175,6 +175,11 @@ export const createProject = asyncHandler(async (req, res) => {
 export const updateProject = asyncHandler(async (req, res) => {
   const project = await Project.findById(req.params.id);
   if (!project) throw new ApiError(404, 'Project not found.', 'NOT_FOUND');
+
+  if (req.validated.slug && req.validated.slug !== project.slug) {
+    const conflict = await Project.exists({ slug: req.validated.slug, _id: { $ne: project._id } });
+    if (conflict) throw new ApiError(409, 'A project with this slug already exists.', 'SLUG_EXISTS');
+  }
 
   Object.entries(req.validated).forEach(([key, value]) => {
     if (value !== undefined) project[key] = value;

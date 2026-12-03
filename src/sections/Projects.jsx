@@ -26,7 +26,7 @@ export default function Projects() {
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           {projects.map((project, index) => (
             <Reveal key={project.slug} delay={index * 0.06} y={24}>
-              <ProjectCard project={project} index={index} featured={Boolean(project.featured) || (!projects.some((item) => item.featured) && index === 0)} />
+              <ProjectCard project={project} index={index} total={projects.length} featured={Boolean(project.featured) || (!projects.some((item) => item.featured) && index === 0)} />
             </Reveal>
           ))}
         </div>

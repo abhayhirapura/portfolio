@@ -15,7 +15,7 @@ function buildResponses({ personal, projects, experience, education, skills }) {
       '  whoami      identity and availability',
       '  about       professional summary',
       '  skills      grouped technical skills',
-      '  projects    the four featured projects',
+      `  projects    the ${projects.length} public projects`,
       '  experience  professional experience',
       '  education   academic record',
       '  github      open GitHub profile',
@@ -35,7 +35,7 @@ function buildResponses({ personal, projects, experience, education, skills }) {
     skills: skills
       .map((group) => `${group.name}: ${group.skills.map((s) => s.name).join(', ')}`)
       .join('\n'),
-    projects: ['Featured projects (fixed order):', ...projectLines, '', 'Open a case study with: open <slug>'].join('\n'),
+    projects: [`Public projects (${projects.length}):`, ...projectLines, '', 'Open a case study with: open <slug>'].join('\n'),
     experience: experience
       .map((job) => `${job.role} — ${job.company}\n  ${job.start} – ${job.end} · ${job.location}\n  ${job.summary}`)
       .join('\n\n'),

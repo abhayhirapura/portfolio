@@ -54,7 +54,7 @@ export default function ProjectDetail() {
           <Link to="/#projects" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-ink">
             <ArrowLeft className="h-3.5 w-3.5" /> All projects
           </Link>
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-faint">Case study {String(index + 1).padStart(2, '0')} / 04</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-faint">Case study {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
         </div>
 
         <header className="mt-6 grid gap-8 lg:grid-cols-12 lg:items-end">

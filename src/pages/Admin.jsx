@@ -404,6 +404,7 @@ function ProjectsPanel() {
   const [saving, setSaving] = useState(null);
   const [drafts, setDrafts] = useState({});
   const [newProject, setNewProject] = useState(null);
+  const [newImage, setNewImage] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -426,19 +427,34 @@ function ProjectsPanel() {
 
   const setNewField = (field, value) => setNewProject((current) => ({ ...current, [field]: value }));
 
+  const listValue = (value) => (Array.isArray(value) ? value : String(value || '').split('\n')).map((item) => item.trim()).filter(Boolean);
+
   const normalise = (draft, project = {}) => ({
+    slug: draft.slug ?? project.slug ?? '',
     name: draft.name ?? project.name ?? '',
     category: draft.category ?? project.category ?? 'Web application',
     status: draft.status ?? project.status ?? 'In Development',
     year: draft.year ?? project.year ?? '',
     tagline: draft.tagline ?? project.tagline ?? '',
     description: draft.description ?? project.description ?? '',
+    longDescription: draft.longDescription ?? project.longDescription ?? '',
     tech: String(draft.tech ?? (project.tech || []).join(', ')).split(',').map((item) => item.trim()).filter(Boolean),
     liveUrl: draft.liveUrl ?? project.liveUrl ?? '',
     githubUrl: draft.githubUrl ?? project.githubUrl ?? '',
     order: Number(draft.order ?? project.order ?? 0),
     featured: draft.featured ?? Boolean(project.featured),
     published: draft.published ?? project.published !== false,
+    accent: draft.accent ?? project.accent ?? 'amber',
+    implemented: listValue(draft.implemented ?? project.implemented),
+    planned: listValue(draft.planned ?? project.planned),
+    problem: draft.problem ?? project.problem ?? '',
+    solution: draft.solution ?? project.solution ?? '',
+    architecture: listValue(draft.architecture ?? project.architecture),
+    contribution: draft.contribution ?? project.contribution ?? '',
+    challenges: listValue(draft.challenges ?? project.challenges),
+    limitations: listValue(draft.limitations ?? project.limitations),
+    future: listValue(draft.future ?? project.future),
+    statusNote: draft.statusNote ?? project.statusNote ?? '',
   });
 
   const save = async (project) => {
@@ -462,7 +478,9 @@ function ProjectsPanel() {
     setSaving('new'); setError(''); setNotice('');
     try {
       const data = await api.admin.createProject(normalise(newProject || {}));
+      if (newImage) await api.admin.uploadProjectImage(data.project._id, newImage);
       setNewProject(null);
+      setNewImage(null);
       setNotice(`${data.project.name} added.`);
       await load();
     } catch (err) {
@@ -508,7 +526,7 @@ function ProjectsPanel() {
         <button type="button" onClick={() => setNewProject({})} className="btn-accent text-xs"><Plus className="h-3.5 w-3.5" /> Add new project</button>
       </div>
       {newProject ? (
-        <ProjectEditor title="New project" value={newProject} setValue={setNewField} onSubmit={create} onCancel={() => setNewProject(null)} busy={saving === 'new'} />
+        <ProjectEditor title="New project" value={newProject} setValue={setNewField} setImage={setNewImage} onSubmit={create} onCancel={() => { setNewProject(null); setNewImage(null); }} busy={saving === 'new'} />
       ) : null}
       {projects.map((project) => {
         const draft = drafts[project._id] || {};
@@ -527,6 +545,7 @@ function ProjectsPanel() {
               </div>
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <label className="block text-[11px] text-muted">Slug <span className="text-faint">(URL identity)</span><input value={draft.slug ?? project.slug} onChange={(e) => setField(project._id, 'slug', e.target.value)} className="field mt-1" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" /></label>
               <label className="block text-[11px] text-muted">Title<input value={draft.name ?? project.name} onChange={(e) => setField(project._id, 'name', e.target.value)} className="field mt-1" /></label>
               <label className="block text-[11px] text-muted">Category<input value={draft.category ?? project.category} onChange={(e) => setField(project._id, 'category', e.target.value)} className="field mt-1" /></label>
               <label className="block text-[11px] text-muted">
@@ -577,11 +596,12 @@ function ProjectsPanel() {
   );
 }
 
-function ProjectEditor({ title, value, setValue, onSubmit, onCancel, busy }) {
+function ProjectEditor({ title, value, setValue, setImage, onSubmit, onCancel, busy }) {
   return (
     <form onSubmit={onSubmit} className="rounded-2xl border border-accent/25 bg-panel/60 p-4">
       <div className="flex items-center justify-between gap-3"><h3 className="text-sm font-semibold text-ink">{title}</h3><button type="button" onClick={onCancel} className="btn-quiet text-xs">Cancel</button></div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="block text-[11px] text-muted">Slug <span className="text-faint">(unique URL identity)</span><input required value={value.slug || ''} onChange={(e) => setValue('slug', e.target.value)} className="field mt-1" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="my-project" /></label>
         <label className="block text-[11px] text-muted">Title<input required value={value.name || ''} onChange={(e) => setValue('name', e.target.value)} className="field mt-1" /></label>
         <label className="block text-[11px] text-muted">Category<input value={value.category || ''} onChange={(e) => setValue('category', e.target.value)} className="field mt-1" /></label>
         <label className="block text-[11px] text-muted">Status<select value={value.status || 'In Development'} onChange={(e) => setValue('status', e.target.value)} className="field mt-1"><option>Live</option><option>In Development</option><option>Completed</option></select></label>
@@ -589,8 +609,22 @@ function ProjectEditor({ title, value, setValue, onSubmit, onCancel, busy }) {
         <label className="block text-[11px] text-muted">Live website URL<input value={value.liveUrl || ''} onChange={(e) => setValue('liveUrl', e.target.value)} className="field mt-1" placeholder="https://" /></label>
         <label className="block text-[11px] text-muted">Technologies<input value={value.tech || ''} onChange={(e) => setValue('tech', e.target.value)} className="field mt-1" placeholder="React, Node.js, MongoDB" /></label>
         <label className="block text-[11px] text-muted">Display order<input type="number" min="0" max="100" value={value.order ?? 0} onChange={(e) => setValue('order', Number(e.target.value))} className="field mt-1" /></label>
+        <label className="block text-[11px] text-muted">Year<input value={value.year || ''} onChange={(e) => setValue('year', e.target.value)} className="field mt-1" /></label>
+        <label className="block text-[11px] text-muted">Accent<select value={value.accent || 'amber'} onChange={(e) => setValue('accent', e.target.value)} className="field mt-1"><option>amber</option><option>violet</option><option>emerald</option><option>sky</option></select></label>
+        <label className="block text-[11px] text-muted">Project image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setImage(e.target.files?.[0] || null)} className="mt-1 block w-full text-[11px] text-muted file:mr-2 file:rounded-full file:border-0 file:bg-panel2 file:px-3 file:py-1.5 file:text-[11px] file:text-ink" /></label>
       </div>
+      <label className="mt-3 block text-[11px] text-muted">Tagline<input value={value.tagline || ''} onChange={(e) => setValue('tagline', e.target.value)} className="field mt-1" /></label>
       <label className="mt-3 block text-[11px] text-muted">Description<textarea required rows={3} value={value.description || ''} onChange={(e) => setValue('description', e.target.value)} className="field mt-1 resize-y text-xs" /></label>
+      <label className="mt-3 block text-[11px] text-muted">Long case-study description<textarea rows={3} value={value.longDescription || ''} onChange={(e) => setValue('longDescription', e.target.value)} className="field mt-1 resize-y text-xs" /></label>
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        {[
+          ['problem', 'Problem'], ['solution', 'Solution'], ['contribution', 'Contribution'], ['statusNote', 'Status note'],
+        ].map(([field, label]) => <label key={field} className="block text-[11px] text-muted">{label}<textarea rows={3} value={value[field] || ''} onChange={(e) => setValue(field, e.target.value)} className="field mt-1 resize-y text-xs" /></label>)}
+      </div>
+      {[
+        ['implemented', 'Implemented features'], ['planned', 'Planned features'], ['architecture', 'Architecture'],
+        ['challenges', 'Challenges'], ['limitations', 'Limitations'], ['future', 'Future work'],
+      ].map(([field, label]) => <label key={field} className="mt-3 block text-[11px] text-muted">{label} <span className="text-faint">(one item per line)</span><textarea rows={2} value={Array.isArray(value[field]) ? value[field].join('\n') : value[field] || ''} onChange={(e) => setValue(field, e.target.value)} className="field mt-1 resize-y text-xs" /></label>)}
       <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-muted"><label className="inline-flex items-center gap-2"><input type="checkbox" checked={Boolean(value.featured)} onChange={(e) => setValue('featured', e.target.checked)} /> Featured project</label><label className="inline-flex items-center gap-2"><input type="checkbox" checked={value.published !== false} onChange={(e) => setValue('published', e.target.checked)} /> Show on public portfolio</label></div>
       <button type="submit" disabled={busy} className="btn-accent mt-4 text-xs">{busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Create project</button>
     </form>

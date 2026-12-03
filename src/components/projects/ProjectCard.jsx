@@ -9,7 +9,7 @@ const STATUS_STYLES = {
   'In Development': 'border-accent/30 bg-accent/10 text-accent',
 };
 
-export default function ProjectCard({ project, index, featured = false }) {
+export default function ProjectCard({ project, index, total, featured = false }) {
   return (
     <TiltCard className="relative h-full" max={5}>
       <article
@@ -20,7 +20,7 @@ export default function ProjectCard({ project, index, featured = false }) {
       >
         <span className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
         <div className="flex items-center justify-between gap-3 px-2 pb-3">
-          <span className="font-mono text-[10px] text-faint">{String(index + 1).padStart(2, '0')} / 04</span>
+          <span className="font-mono text-[10px] text-faint">{String(index + 1).padStart(2, '0')} / {String(total || 0).padStart(2, '0')}</span>
           <div className="flex items-center gap-2">
             <span className={cn('rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em]', STATUS_STYLES[project.status] || 'border-line/15 text-muted')}>
               {project.status}

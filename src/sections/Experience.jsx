@@ -5,7 +5,7 @@ import { Reveal, SectionHeading } from '../components/ui/primitives';
 import { cn } from '../lib/cn';
 
 export default function Experience() {
-  const { experience } = useSiteContent();
+  const { experience, projects } = useSiteContent();
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
@@ -94,7 +94,7 @@ export default function Experience() {
                 <div className="mt-8 rounded-2xl border border-dashed border-line/15 bg-panel2/40 p-5">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-faint">Also</p>
                   <p className="mt-2 text-sm leading-6 text-muted">
-                    Independent project work — FrameNex AI, PrepNexx, Khushi Kirana and VivaMate AI — is
+                    Independent project work — {projects.map((project) => project.name).join(', ')} — is
                     self-directed and documented as project case studies rather than employment.
                   </p>
                 </div>

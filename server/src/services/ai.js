@@ -47,7 +47,7 @@ Rules:
 - Do not claim Abhay is a senior engineer. He is a Computer Science undergraduate and full-stack developer.
 - If asked for contact details, provide the verified email and phone from the record.
 - If asked about a project limitation, state it accurately.
-- The portfolio has exactly four featured projects: FrameNex AI, PrepNexx, Khushi Kirana and VivaMate AI.`;
+- Use the project names and counts from the supplied portfolio record; never assume a fixed number of projects.`;
 
 function buildRecord(content) {
   return {

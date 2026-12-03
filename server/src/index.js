@@ -2,6 +2,7 @@ import { app } from './app.js';
 import { config } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/db.js';
 import { logger } from './utils/logger.js';
+import { migrateProjects } from './services/projectMigration.js';
 
 const server = app.listen(config.PORT, () => {
   logger.info('Portfolio API listening', {
@@ -17,11 +18,15 @@ connectDatabase().then(async (connected) => {
     return;
   }
   const { Project } = await import('./models/Project.js');
-  const result = await Project.updateOne(
+  const khushi = await Project.updateOne(
     { slug: 'khushi-kirana', githubUrl: { $ne: 'https://github.com/abhayhirapura/khushi-kirana' } },
     { $set: { githubUrl: 'https://github.com/abhayhirapura/khushi-kirana' } },
   );
-  if (result.modifiedCount) logger.info('Corrected Khushi Kirana repository URL');
+  if (khushi.modifiedCount) logger.info('Corrected Khushi Kirana repository URL');
+  const projects = await migrateProjects();
+  if (projects.rosterUpdated || projects.vivaCreated || projects.vivaUpdated) {
+    logger.info('Migrated RosterNex and VivaMate AI project records', projects);
+  }
 }).catch((error) => {
   logger.safeError('Startup project migration failed', error);
 });
