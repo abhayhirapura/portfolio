@@ -252,6 +252,59 @@ export const projects = [
       'Live application and public repository are available. Payment completion is not claimed as verified.',
   },
   {
+    slug: 'rosternex',
+    name: 'RosterNex',
+    category: 'Smart Roster Management System',
+    status: 'Live',
+    year: '2026',
+    tagline: 'Constraint-aware scheduling for D2C operations teams.',
+    description:
+      'A full-stack roster management platform for constraint-aware scheduling, conflict resolution, workflow approvals and operational dashboards.',
+    longDescription:
+      'RosterNex is a production-quality scheduling platform for D2C brand operations pods. It turns staffing rules, availability, leave, skills and capacity into explainable roster recommendations, then guides teams through conflict resolution, review and publication.',
+    tech: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Node.js', 'Express.js', 'MongoDB', 'Mongoose', 'Zod', 'JWT', 'Playwright'],
+    accent: 'violet',
+    liveUrl: 'https://rosternex.vercel.app/',
+    githubUrl: 'https://github.com/abhayhirapura/RosterNex',
+    screenshot: null,
+    implemented: [
+      'Constraint-aware scheduling engine with staffing, skills, availability, leave and capacity rules',
+      'Company, pod, brand, process and employee roster views',
+      'Conflict center with severity, explanations and backup recommendations',
+      'Draft, review, approval and publication workflow with version history and audit log',
+      'Role-based access for operations managers, pod leads and employees',
+      'CSV export, holidays, weekend shading and interactive roster editing',
+    ],
+    planned: [],
+    problem:
+      'Operations teams need rosters that respect staffing rules, employee availability, skills, leave, capacity and shift constraints without hiding uncovered work or forcing manual spreadsheet reconciliation.',
+    solution:
+      'RosterNex separates calendar expansion, eligibility, assignment, validation and repair recommendations so teams can generate a roster, understand every conflict and publish an auditable schedule.',
+    architecture: [
+      'React and TypeScript client with TanStack Query, React Router and Tailwind CSS',
+      'Express and TypeScript API with server-side validation and JWT authentication',
+      'MongoDB with Mongoose models for employees, pods, rules, rosters, conflicts and audit history',
+      'Deterministic scheduling engine with independent validation and backup ranking',
+      'Playwright, Vitest and Supertest coverage across UI, API and scheduling logic',
+    ],
+    contribution:
+      'Built the full-stack scheduling product, including the constraint-aware engine, API boundaries, dashboards, role-based access, conflict workflows, persistence and deployment setup.',
+    challenges: [
+      'Keeping scheduling decisions explainable when multiple constraints compete',
+      'Separating generated recommendations from human approvals and exception repairs',
+      'Maintaining roster integrity through review, publication, reopening and version history',
+    ],
+    limitations: [
+      'Scheduling quality depends on accurate operating rules, employee availability and staffing inputs',
+      'The free hosting tier can introduce a cold-start delay after inactivity',
+    ],
+    future: [
+      'More targeted repair scenarios for availability and preference exceptions',
+      'Expanded browser coverage for leave requests through publication',
+    ],
+    statusNote: 'Live application and public repository are available and were checked.',
+  },
+  {
     slug: 'vivamate-ai',
     name: 'VivaMate AI',
     category: 'AI-Powered Academic Viva Preparation Platform',

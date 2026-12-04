@@ -48,8 +48,8 @@ export default function ResumeSection() {
               <p className="text-[10px] uppercase tracking-[0.2em] text-faint">File</p>
               <p className="mt-1 font-mono text-xs text-ink">Abhay_Updated_Resume.pdf</p>
               <p className="mt-2 text-[11px] leading-5 text-faint">
-                The resume includes FrameNex AI, PrepNexx and Khushi Kirana. This portfolio additionally
-                documents VivaMate AI as its fourth featured project.
+                The resume includes selected work; this portfolio documents the current project set from
+                the public project database, including RosterNex and VivaMate AI.
               </p>
             </div>
           </div>

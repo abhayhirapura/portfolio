@@ -28,7 +28,10 @@ const PRINCIPLES = [
 ];
 
 export default function About() {
-  const { personal } = useSiteContent();
+  const { personal, projects } = useSiteContent();
+  const dynamicStats = stats.map((stat) => stat.label === 'Featured projects'
+    ? { ...stat, value: String(projects.length).padStart(2, '0') }
+    : stat);
 
   return (
     <section id="about" className="relative px-5 py-20 sm:px-8 lg:py-28">
@@ -41,7 +44,7 @@ export default function About() {
                 <StatusDot label={personal.availability} />
               </div>
               <div className="mt-8 hidden gap-3 lg:grid">
-                {stats.slice(0, 3).map((stat) => (
+                {dynamicStats.slice(0, 3).map((stat) => (
                   <div key={stat.label} className="panel-soft flex items-baseline justify-between gap-4 px-4 py-3">
                     <span className="text-[11px] uppercase tracking-[0.18em] text-faint">{stat.label}</span>
                     <span className="font-display text-2xl text-ink">{stat.value}</span>

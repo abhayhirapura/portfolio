@@ -77,13 +77,13 @@ after(async () => {
   await rm(uploadDir, { recursive: true, force: true });
 });
 
-test('public portfolio returns the four canonical projects from defaults', async () => {
+test('public portfolio returns the five canonical projects from defaults', async () => {
   const response = await request(app).get('/api/portfolio');
   assert.equal(response.status, 200);
-  assert.equal(response.body.content.projects.length, 4);
+  assert.equal(response.body.content.projects.length, 5);
   assert.deepEqual(
     response.body.content.projects.map((project) => project.slug),
-    ['framenex-ai', 'prepnexx', 'khushi-kirana', 'vivamate-ai'],
+    ['framenex-ai', 'prepnexx', 'khushi-kirana', 'rosternex', 'vivamate-ai'],
   );
   assert.equal(response.body.content.personal.name, 'Abhay Pratap Singh Rajawat');
 });
